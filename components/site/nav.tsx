@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { person } from "@/lib/content";
 import { GitHub, LinkedIn } from "./icons";
+import { ThemeSwitch } from "./theme-switch";
 
 /** The branch you're "on" follows the section in view: main, work/mobius, log, stack... */
 export function Nav() {
@@ -34,7 +35,7 @@ export function Nav() {
             <li><a href={person.linkedin} aria-label="LinkedIn" title="LinkedIn" style={{ display: "grid", placeItems: "center", width: 40, height: 40, padding: 0 }}><span style={{ width: 18, height: 18 }}><LinkedIn /></span></a></li>
           </ul>
         </nav>
-        <a className="hello" href="#contact">Say hi</a>
+        <div className="nav-end"><ThemeSwitch /><a className="hello" href="#contact">Say hi</a></div>
       </div>
     </header>
   );

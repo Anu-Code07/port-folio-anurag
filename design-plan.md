@@ -31,3 +31,6 @@ FINISH: the direction ends with DESIGN.md and the ladder; the build ends with th
 ## Amendments
 - Owner asked for links (website, GitHub) instead of embedded live demos, and for sound to be removed.
 - Built directly by the authorized executor (no /frontend-dev installed).
+- Themes: three switchable palettes with their own type. Noir (default, after noth.in: near-black, off-white, ultramarine #2500AD brightened for dark; Host Grotesk), Blanc (light, exact #2500AD; Instrument Serif over Instrument Sans), Ink & Peach (the previous look; Fraunces over Geist). Switch in the nav, `?theme=` in the URL, remembered per browser.
+- 3D layer (desktop only): one fixed three.js canvas behind the page. First visit per session, the wordmark assembles from particles, then scatters into dust as the hero rises (failsafe 3.2s). Scroll drives the camera down a commit graph: main is written in the accent to the reading line, project commits light at their section, career branches merge in; scrolling back un-writes it. Phones, touch, reduced motion and no-WebGL never download it.
+- Link preview: app/opengraph-image.png, a frame of the intro.

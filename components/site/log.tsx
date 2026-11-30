@@ -4,7 +4,7 @@ export function Log() {
   return (
     <section id="log" className="wrap log" aria-labelledby="h-log" data-branch="log">
       <div className="opener">
-        <h2 id="h-log">git merge --no-ff career</h2>
+        <h2 id="h-log">git merge <span className="flag">--no-ff</span> career</h2>
         <p>Four branches, all merged, no force-pushes. Payments at Juspay, dashboards at Karbon, mobile and rewards at Niyo, and now travel and commerce at Scapia.</p>
       </div>
       <ol className="branches">

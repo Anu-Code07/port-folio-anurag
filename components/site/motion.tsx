@@ -30,6 +30,7 @@ export function Motion() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
+    const mm = gsap.matchMedia(); // desktop-only effects; reverted with the rest
     const ctx = gsap.context(() => {
       // Load: let the rise transitions run, then draw the hero graph top to bottom.
       requestAnimationFrame(() => main?.classList.add("ready"));
@@ -64,6 +65,120 @@ export function Motion() {
         });
       });
 
+      // Projects: the name rises letter by letter out of a mask, the copy follows, the chips pop.
+      commits.forEach((c) => {
+        const h = c.querySelector<HTMLElement>("h3");
+        if (h && !h.dataset.split) {
+          const name = h.textContent ?? "";
+          h.dataset.split = "1";
+          h.setAttribute("aria-label", name);
+          h.replaceChildren(...[...name].map((ch) => {
+            const o = document.createElement("span"), i = document.createElement("span");
+            o.className = "ch"; o.setAttribute("aria-hidden", "true"); i.textContent = ch === " " ? "\u00a0" : ch; /* a bare space collapses inside an inline-block */ o.append(i);
+            return o;
+          }));
+        }
+        const tl = gsap.timeline({ scrollTrigger: { trigger: c, start: "top 68%", toggleActions: "play none none reverse" } });
+        tl.from(c.querySelectorAll("h3 .ch > span"), { yPercent: 110, rotate: 6, duration: 1.1, ease: "expo.out", stagger: 0.035 })
+          .from(c.querySelectorAll(".line, .notes > div, .stackline, .links"), { y: 26, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.08 }, 0.15)
+          .from(c.querySelectorAll(".facts li"), { y: 10, scale: 0.86, opacity: 0, duration: 0.7, ease: "back.out(2)", stagger: 0.05 }, 0.35);
+      });
+
+      // Desktop only: phones fan out from a stack, media drifts against the text and tilts toward the cursor.
+      // Phones keep plain reveals so scrolling stays smooth.
+      mm.add("(min-width: 1001px) and (pointer: fine)", () => {
+        const offs: (() => void)[] = [];
+        gsap.utils.toArray<HTMLElement>(".commit .media").forEach((m) => {
+          const phones = m.querySelectorAll<HTMLElement>(".phone");
+          if (phones.length) {
+            gsap.fromTo(phones, { xPercent: (i) => (1 - i) * 95, rotate: (i) => (i - 1) * -7, scale: 0.92 }, {
+              xPercent: 0, rotate: 0, scale: 1, duration: 1.5, ease: "expo.out", stagger: 0.07,
+              scrollTrigger: { trigger: m, start: "top 75%", toggleActions: "play none none reverse" },
+            });
+          }
+          const body = m.firstElementChild as HTMLElement | null;
+          if (!body) return;
+          gsap.set(body, { transformPerspective: 1400 });
+          gsap.fromTo(body, { y: 46 }, { y: -46, ease: "none", scrollTrigger: { trigger: m.closest(".commit"), start: "top bottom", end: "bottom top", scrub: 0.8 } });
+          const rx = gsap.quickTo(body, "rotationX", { duration: 0.7, ease: "power3.out" });
+          const ry = gsap.quickTo(body, "rotationY", { duration: 0.7, ease: "power3.out" });
+          const move = (e: PointerEvent) => {
+            const r = body.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+            ry((x - 0.5) * 9); rx((0.5 - y) * 7);
+            m.style.setProperty("--gx", `${x * 100}%`); m.style.setProperty("--gy", `${y * 100}%`);
+          };
+          const leave = () => { rx(0); ry(0); };
+          body.addEventListener("pointermove", move);
+          body.addEventListener("pointerleave", leave);
+          offs.push(() => { body.removeEventListener("pointermove", move); body.removeEventListener("pointerleave", leave); });
+        });
+        return () => offs.forEach((f) => f());
+      });
+
+      // Section headings rise word by word out of a mask (every device: it is one transform per word).
+      document.querySelectorAll<HTMLElement>(".opener h2, .contact h2").forEach((h) => {
+        if (!h.dataset.split) {
+          h.dataset.split = "1";
+          const walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+          const texts: Text[] = [];
+          while (walk.nextNode()) texts.push(walk.currentNode as Text);
+          texts.forEach((t) => {
+            const frag = document.createDocumentFragment();
+            (t.textContent ?? "").split(/(\s+)/).forEach((w) => {
+              if (!w) return;
+              if (/^\s+$/.test(w)) { frag.append(w); return; }
+              const o = document.createElement("span"), i = document.createElement("span");
+              o.className = "wd"; i.textContent = w; o.append(i); frag.append(o);
+            });
+            t.replaceWith(frag);
+          });
+        }
+        gsap.from(h.querySelectorAll(".wd > span"), {
+          yPercent: 105, duration: 1.2, ease: "expo.out", stagger: 0.06,
+          scrollTrigger: { trigger: h, start: "top 85%", toggleActions: "play none none reverse" },
+        });
+      });
+
+      // Desktop only: a cursor ring, magnetic buttons and headings that lean with scroll speed.
+      mm.add("(min-width: 1001px) and (pointer: fine)", () => {
+        const ring = document.createElement("div");
+        ring.className = "cursor"; ring.setAttribute("aria-hidden", "true"); ring.innerHTML = "<span>view</span>";
+        document.body.append(ring);
+        const cx = gsap.quickTo(ring, "x", { duration: 0.35, ease: "power3.out" });
+        const cy = gsap.quickTo(ring, "y", { duration: 0.35, ease: "power3.out" });
+        const onMove = (e: PointerEvent) => {
+          cx(e.clientX); cy(e.clientY);
+          const t = e.target as Element;
+          ring.classList.toggle("on-media", !!t.closest?.(".commit .media"));
+          ring.classList.toggle("on-link", !t.closest?.(".commit .media") && !!t.closest?.("a, button, input"));
+          ring.classList.add("live");
+        };
+        const onOut = () => ring.classList.remove("live");
+        addEventListener("pointermove", onMove);
+        document.documentElement.addEventListener("pointerleave", onOut);
+
+        const mags = gsap.utils.toArray<HTMLElement>(".btn, .nav .hello, .links a, .copy");
+        const magOffs = mags.map((el) => {
+          const x = gsap.quickTo(el, "x", { duration: 0.5, ease: "elastic.out(1, 0.4)" });
+          const y = gsap.quickTo(el, "y", { duration: 0.5, ease: "elastic.out(1, 0.4)" });
+          const mv = (e: PointerEvent) => { const r = el.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * 0.28); y((e.clientY - r.top - r.height / 2) * 0.35); };
+          const lv = () => { x(0); y(0); };
+          el.addEventListener("pointermove", mv); el.addEventListener("pointerleave", lv);
+          return () => { el.removeEventListener("pointermove", mv); el.removeEventListener("pointerleave", lv); };
+        });
+
+        const lean = gsap.utils.toArray<HTMLElement>(".commit h3, .opener h2");
+        const skew = gsap.quickTo(lean, "skewY", { duration: 0.6, ease: "power3.out" });
+        let settle = 0; // onUpdate stops firing when scrolling stops, so ease back to upright ourselves
+        const st = ScrollTrigger.create({ onUpdate: (s) => { skew(gsap.utils.clamp(-5, 5, s.getVelocity() / -450)); clearTimeout(settle); settle = window.setTimeout(() => skew(0), 90); } });
+
+        return () => {
+          removeEventListener("pointermove", onMove);
+          document.documentElement.removeEventListener("pointerleave", onOut);
+          ring.remove(); magOffs.forEach((f) => f()); st.kill(); clearTimeout(settle);
+        };
+      });
+
       // Career branches draw their merge into main.
       gsap.utils.toArray<SVGPathElement>("[data-draw]").forEach((p) => {
         gsap.fromTo(p, { strokeDasharray: 1, strokeDashoffset: 1 }, {
@@ -77,7 +192,7 @@ export function Motion() {
       });
     });
 
-    return () => { ctx.revert(); gsap.ticker.remove(tick); lenis.destroy(); root.classList.remove("lenis", "lenis-smooth"); };
+    return () => { mm.revert(); ctx.revert(); gsap.ticker.remove(tick); lenis.destroy(); root.classList.remove("lenis", "lenis-smooth"); };
   }, []);
   return null;
 }
