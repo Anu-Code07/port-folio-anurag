@@ -1,4 +1,5 @@
 import { pkg, roles } from "@/lib/content";
+import { StackScene } from "./stack-scene";
 
 export function Log() {
   return (
@@ -31,14 +32,14 @@ export function Log() {
   );
 }
 
-type Line = { indent: number; key?: string; value?: string; open?: string; close?: string; comma?: boolean };
+type Line = { indent: number; key?: string; value?: string; open?: string; close?: string; comma?: boolean; dep?: string };
 
 function lines(): Line[] {
   const out: Line[] = [{ indent: 0, open: "{" }, { indent: 1, key: "name", value: "anurag", comma: true }, { indent: 1, key: "version", value: "4.10.0", comma: true }];
   const groups = Object.entries(pkg) as [string, readonly (readonly [string, string])[]][];
   groups.forEach(([group, entries], gi) => {
     out.push({ indent: 1, key: group, open: "{" });
-    entries.forEach(([k, v], i) => out.push({ indent: 2, key: k, value: v, comma: i < entries.length - 1 }));
+    entries.forEach(([k, v], i) => out.push({ indent: 2, key: k, value: v, comma: i < entries.length - 1, dep: group === "scripts" ? undefined : k }));
     out.push({ indent: 1, close: "}", comma: gi < groups.length - 1 });
   });
   out.push({ indent: 0, close: "}" });
@@ -47,17 +48,19 @@ function lines(): Line[] {
 
 export function Stack() {
   const ls = lines();
+  const boxes = (["dependencies", "devDependencies"] as const).flatMap((g) => pkg[g].map(([name]) => ({ name, dev: g === "devDependencies" })));
   return (
     <section id="stack" className="wrap" aria-labelledby="h-stack" data-branch="stack">
       <div className="opener">
         <h2 id="h-stack">package.json</h2>
         <p>What I actually reach for, and where each one earned its place. No left-pad.</p>
       </div>
+      <div className="stack-grid">
       <figure className="pkg">
         <div className="pkg-bar mono" aria-hidden="true"><span className="dots"><i /><i /><i /></span>~/anurag/package.json</div>
         <pre className="mono" aria-label="Stack as a package.json">
           {ls.map((l, i) => (
-            <span className="ln" key={i}>
+            <span className="ln" key={i} data-dep={l.dep}>
               <span className="no" aria-hidden="true">{i + 1}</span>
               <span>
                 {"  ".repeat(l.indent)}
@@ -71,6 +74,8 @@ export function Stack() {
           ))}
         </pre>
       </figure>
+      <StackScene names={boxes} />
+      </div>
     </section>
   );
 }
