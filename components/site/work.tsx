@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { Project } from "@/lib/content";
 import { projects } from "@/lib/content";
 import { Out } from "./icons";
+import { LazyVideo } from "./lazy-video";
 
 function Media({ p }: { p: Project }) {
   const m = p.media;
@@ -9,7 +10,7 @@ function Media({ p }: { p: Project }) {
     return (
       <figure className="media">
         <div className="frame reveal">
-          <video src={m.src} poster={m.poster} autoPlay muted loop playsInline preload="metadata" aria-label={m.alt} />
+          <LazyVideo src={m.src} poster={m.poster} alt={m.alt} width={1280} height={720} />
         </div>
         <figcaption className="caption">Recorded on a real iPhone: the agent reaches Pay ₹128 on Swiggy and Mobius holds the tap until a human decides.</figcaption>
       </figure>

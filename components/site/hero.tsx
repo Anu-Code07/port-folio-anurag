@@ -37,7 +37,7 @@ export function Hero() {
         <ol>
           {projects.map((p, i) => (
             <li key={p.slug} className={i === 0 ? "head" : undefined}>
-              <a href={`#${p.slug}`} aria-label={`${p.name}: ${p.line}`}>
+              <a href={`#${p.slug}`}>
                 <span className="lane" data-lane><span className="dot" /></span>
                 <span className="h">{p.hash}</span>
                 <span className="msg">{i === 0 && <span className="ref">(HEAD → main) </span>}<b>{p.name}</b> {p.line}</span>

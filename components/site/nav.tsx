@@ -22,9 +22,9 @@ export function Nav() {
   return (
     <header className="nav">
       <div className="nav-in">
-        <a className="brand" href="#top" aria-label="Anurag Kumar Singh, back to top">
+        <a className="brand" href="#top">
           <span className="glitch" data-text="Anurag">Anurag</span>
-          <span className="branch" aria-live="polite" aria-label={`Current section: ${branch}`}>{branch}</span>
+          <span className="branch" aria-live="polite">{branch}</span><span className="sr">, back to top</span>
         </a>
         <nav aria-label="Sections">
           <ul>

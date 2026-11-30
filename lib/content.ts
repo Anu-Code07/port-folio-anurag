@@ -48,7 +48,7 @@ export const projects: Project[] = [
     media: {
       kind: "video",
       src: "/work/mobius-approval.mp4",
-      poster: "/work/mobius-poster.png",
+      poster: "/work/mobius-poster.webp",
       alt: "On a real iPhone, an agent reaches Pay ₹128 on Swiggy and the Mobius approval dialog holds the tap until a human decides",
     },
   },

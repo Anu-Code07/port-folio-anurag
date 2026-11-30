@@ -8,17 +8,16 @@ import { useEffect, useRef } from "react";
 export function Scene() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce), (max-width: 760px), (pointer: coarse)").matches) return void document.documentElement.classList.add("released");
+    if (matchMedia("(prefers-reduced-motion: reduce), (max-width: 760px), (pointer: coarse)").matches) return;
     const probe = document.createElement("canvas");
-    const skip = () => document.documentElement.classList.add("released"); // nothing to wait for
-    if (!(probe.getContext("webgl2") || probe.getContext("webgl"))) return skip();
+    if (!(probe.getContext("webgl2") || probe.getContext("webgl"))) return;
     let stop: (() => void) | undefined, dead = false;
-    const failsafe = setTimeout(skip, 3200); // the intro never holds the page longer than this
-    import("./scene-gl").then(({ mountScene }) => {
+    const idle = (f: () => void) => (window.requestIdleCallback ? window.requestIdleCallback(f, { timeout: 2000 }) : window.setTimeout(f, 400));
+    idle(() => import("./scene-gl").then(({ mountScene }) => {
       if (dead || !ref.current) return;
-      try { stop = mountScene(ref.current); } catch { skip(); /* the page is complete without it */ }
-    }, skip);
-    return () => { dead = true; clearTimeout(failsafe); stop?.(); };
+      try { stop = mountScene(ref.current); } catch { /* the page is complete without it */ }
+    }));
+    return () => { dead = true; stop?.(); };
   }, []);
   return <canvas ref={ref} className="scene" aria-hidden="true" />;
 }

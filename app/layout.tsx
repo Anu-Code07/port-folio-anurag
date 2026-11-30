@@ -16,13 +16,14 @@ import "./globals.css";
 import { THEME_BOOT } from "@/lib/theme";
 
 // Each theme brings its own type: Noir = Host Grotesk, Blanc = Instrument Serif + Sans, Ink = Fraunces + Geist.
-// Only the default theme's faces preload; the others load when their theme is picked.
+// Only the default theme's faces preload, with display: optional so text paints once and never repaints on a
+// font swap (fast LCP); the other themes' faces load when picked.
 const display = Fraunces({ variable: "--font-display", subsets: ["latin"], axes: ["opsz", "SOFT"], display: "swap", preload: false });
-const grotesk = Host_Grotesk({ variable: "--font-grotesk", subsets: ["latin"], style: ["normal", "italic"], display: "swap" });
+const grotesk = Host_Grotesk({ variable: "--font-grotesk", subsets: ["latin", "latin-ext"], /* latin-ext carries ₹, used in the hero */ style: ["normal", "italic"], display: "optional" });
 const serif = Instrument_Serif({ variable: "--font-serif", subsets: ["latin"], weight: "400", style: ["normal", "italic"], display: "swap", preload: false });
 const isans = Instrument_Sans({ variable: "--font-isans", subsets: ["latin"], display: "swap", preload: false });
-const sans = Geist({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
-const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"], display: "swap" });
+const sans = Geist({ variable: "--font-sans", subsets: ["latin"], display: "swap", preload: false });
+const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"], display: "optional" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://port-folio-anurag.vercel.app"),

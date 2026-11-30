@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 /**
  * The site's 3D layer, one fixed canvas behind every section.
- * Load: several thousand particles assemble the wordmark, hold, then scatter into dust that fills the whole page depth.
+ * Load: several thousand particles assemble the wordmark behind the (already visible) hero, then settle into a faint watermark.
  * Scroll: the camera travels down a commit graph. Main is written in the accent down to the camera's height, project
  * commits light as their section crosses the middle of the screen, career branches curve out and merge back in.
  * Scrolling back un-writes it. Hovering the nav wordmark re-forms the name. Colors and the wordmark's face follow the theme.
@@ -214,7 +214,6 @@ export function mountScene(canvas: HTMLCanvasElement) {
     pmat.uniforms.uNameA!.value += (nameA - pmat.uniforms.uNameA!.value) * Math.min(1, dt * 2.2);
     form += (want - form) * Math.min(1, dt * (want ? 2.6 : 0.8));
     pmat.uniforms.uForm!.value = form;
-    if (clock > INTRO - 0.2) document.documentElement.classList.add("released"); // the hero rises as the name steps back
     pmat.uniforms.uT!.value = clock;
     if (pointerIn) { ray.setFromCamera(mouse, camera); ray.ray.intersectPlane(plane, hit); (pmat.uniforms.uM!.value as THREE.Vector3).lerp(hit, 0.25); (pmat.uniforms.uM!.value as THREE.Vector3).z = 0; }
 
