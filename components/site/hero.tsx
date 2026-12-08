@@ -15,7 +15,7 @@ export function Hero() {
       </div>
       <div>
         <p className="lede rise" style={{ ["--i" as string]: 2 }}>
-          I’m <strong>Anurag</strong>, making <span className="cool">travelling cooler</span> at <strong>Scapia</strong>. I build the travel app you tap and a store
+          I’m <strong>Anurag</strong>, a <em className="role">software engineer</em> at <strong>Scapia</strong>. I build the travel app you tap and a store
           that clears <strong>₹1.2 crore a month</strong>. Off the clock I write tools for AI agents:{" "}
           <a href="#mobius">Mobius</a> gives them a phone, <a href="#neuron">Neuron</a> gives them a memory,{" "}
           <a href="#specdrive">SpecDrive</a> gives them a plan.

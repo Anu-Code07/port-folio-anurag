@@ -126,15 +126,9 @@ p { margin: 0; text-wrap: pretty; }
 .hero h1 em { font-style: italic; color: var(--live); font-variation-settings: "opsz" 144, "SOFT" 100; }
 .lede { margin-top: 6px; color: var(--ink-2); font-size: clamp(17px, 1.5vw, 20px); max-width: 56ch; }
 .lede strong { color: var(--ink); font-weight: 500; }
+.lede .role { font-family: var(--f-display); font-style: italic; font-size: 1.12em; color: var(--live); font-variation-settings: "opsz" 144, "SOFT" 100; letter-spacing: -0.01em; }
 .lede a { color: var(--live); text-decoration: underline; text-decoration-color: color-mix(in oklch, var(--live) 45%, transparent); text-underline-offset: 4px; }
 .lede a:hover { text-decoration-color: var(--live); }
-.lede .cool { position: relative; display: inline-block; padding-bottom: 4px; color: var(--live); font-weight: 500;
-  background: linear-gradient(90deg, var(--ink) 0%, var(--live) 30%, var(--copper) 50%, var(--live) 70%, var(--ink) 100%) 0 0 / 200% 100%;
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: cool-sheen 4s linear infinite; }
-.lede .cool::before { content: ""; position: absolute; left: 0; right: 0; bottom: 1px; border-bottom: 1.5px dashed color-mix(in oklch, var(--live) 50%, transparent); }
-.lede .cool::after { content: "✈"; position: absolute; bottom: -8px; left: 0; font-size: .85em; -webkit-text-fill-color: var(--live); animation: cool-fly 4s var(--ease) infinite; }
-@keyframes cool-sheen { to { background-position: -200% 0; } }
-@keyframes cool-fly { 0% { left: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: calc(100% - .8em); opacity: 0; } }
 .ctas { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 20px; border-radius: 14px; font-weight: 600; font-size: 16px; text-decoration: none; transition: transform .4s var(--ease), background .3s; }
 .btn.primary { background: var(--ink); color: var(--deep); }

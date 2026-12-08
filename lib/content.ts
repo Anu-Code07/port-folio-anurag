@@ -2,7 +2,7 @@
 
 export const person = {
   name: "Anurag Kumar Singh",
-  role: "making travelling cooler at Scapia",
+  role: "software engineer at Scapia",
   email: "anurag.kr.singh07@gmail.com",
   github: "https://github.com/Anu-Code07",
   linkedin: "https://www.linkedin.com/in/anurag-kumar-singh-14473718a/",
