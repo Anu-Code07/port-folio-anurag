@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     "Anurag Kumar Singh ships mobile apps and the tools that build them: Scapia Store at ₹1.2 crore a month, server-driven UI, payments SDKs, and Mobius, Neuron and SpecDrive for AI-native development.",
   openGraph: {
     title: "Anurag Kumar Singh: I ship the apps, and the tools that ship them",
-    description: "SDE 2 at Scapia. React, React Native, Flutter, Next.js, and AI developer tooling.",
+    description: "Making travelling cooler at Scapia. React, React Native, Flutter, Next.js, and AI developer tooling.",
     type: "website",
   },
 };

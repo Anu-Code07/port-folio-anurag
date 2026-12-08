@@ -2,7 +2,7 @@
 
 export const person = {
   name: "Anurag Kumar Singh",
-  role: "SDE 2 at Scapia",
+  role: "making travelling cooler at Scapia",
   email: "anurag.kr.singh07@gmail.com",
   github: "https://github.com/Anu-Code07",
   linkedin: "https://www.linkedin.com/in/anurag-kumar-singh-14473718a/",
@@ -145,7 +145,7 @@ export interface Role {
 export const roles: Role[] = [
   {
     company: "Scapia",
-    role: "SDE 2",
+    role: "Senior Software Engineer",
     period: "Aug 2025 to now",
     summary: "Travel and commerce across Scapia's apps.",
     shipped: [
