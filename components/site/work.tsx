@@ -10,9 +10,9 @@ function Media({ p }: { p: Project }) {
     return (
       <figure className="media">
         <div className="frame reveal">
-          <LazyVideo src={m.src} poster={m.poster} alt={m.alt} width={1280} height={720} />
+          <LazyVideo src={m.src} poster={m.poster} alt={m.alt} width={m.width} height={m.height} />
         </div>
-        <figcaption className="caption">Recorded on a real iPhone: the agent reaches Pay ₹128 on Swiggy and Mobius holds the tap until a human decides.</figcaption>
+        <figcaption className="caption">{m.caption}</figcaption>
       </figure>
     );
   if (m.kind === "browser")
@@ -42,7 +42,7 @@ export function Work() {
     <section id="work" className="work wrap" aria-labelledby="h-work" data-branch="work">
       <div className="opener">
         <h2 id="h-work">Things I built for fun. Some got serious.</h2>
-        <p>Five repos I designed, built and shipped myself, newest first. No forked tutorials, no final_v2_FINAL. Each hash is the repo’s real latest commit.</p>
+        <p>Six repos I designed, built and shipped myself, newest first. No forked tutorials, no final_v2_FINAL. Each hash is the repo’s real latest commit.</p>
       </div>
       <div className="commits">
       <div className="rail" aria-hidden="true"><i data-rail /></div>

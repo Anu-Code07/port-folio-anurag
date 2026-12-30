@@ -20,6 +20,10 @@ export function LazyVideo({ src, poster, alt, width, height }: { src: string; po
     io.observe(v);
     return () => io.disconnect();
   }, []);
+  // The first play() above runs before React has set src, and setting src cancels it. Start again once src is there.
+  useEffect(() => {
+    if (near && !matchMedia("(prefers-reduced-motion: reduce)").matches) ref.current?.play().catch(() => {});
+  }, [near]);
   return (
     <video
       ref={ref} width={width} height={height} muted loop playsInline preload="none"

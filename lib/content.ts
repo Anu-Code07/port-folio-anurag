@@ -9,7 +9,7 @@ export const person = {
 };
 
 export type Media =
-  | { kind: "video"; src: string; poster: string; alt: string }
+  | { kind: "video"; src: string; poster: string; alt: string; caption: string; width: number; height: number }
   | { kind: "browser"; src: string; alt: string; url: string }
   | { kind: "phones"; shots: { src: string; alt: string }[] };
 
@@ -29,6 +29,32 @@ export interface Project {
 }
 
 export const projects: Project[] = [
+  {
+    slug: "crumbs",
+    name: "Crumbs",
+    hash: "0617e2a",
+    date: "2026-12-29",
+    line: "Server-driven UI for React Native. Press Publish on the web and the open app changes, no store release.",
+    built:
+      "An SDK on npm, plus a dessert shop and a web dashboard that run on it. Screens stay ordinary React with slots the server fills using your own components. The dashboard previews a layout, publishes it to a share of phones, compares versions and rolls back in one click.",
+    hard:
+      "A bad layout must never take the screen down. Blocks are checked once at the edge, each has its own error boundary, and the app falls back from live to cached to bundled. Every phone hashes itself into a rollout, so widening one only ever adds phones.",
+    facts: ["SDK on npm", "Staged rollouts", "One-click rollback", "Typed from your schema"],
+    stack: ["React Native", "TypeScript", "Expo", "Supabase", "Zod", "Reanimated"],
+    links: [
+      { label: "npm", href: "https://www.npmjs.com/package/@anuraghq/crumbs" },
+      { label: "GitHub", href: "https://github.com/Anu-Code07/crumbs" },
+    ],
+    media: {
+      kind: "video",
+      src: "/work/crumbs-publish.mp4",
+      poster: "/work/crumbs-poster.webp",
+      alt: "Publishing a Diwali layout from the Crumbs dashboard changes the running dessert shop app, then one click rolls it back",
+      caption: "Dashboard on the left, the running app on the right: publish a Diwali home screen, add a new card, then roll it all back.",
+      width: 960,
+      height: 490,
+    },
+  },
   {
     slug: "mobius",
     name: "Mobius",
@@ -50,6 +76,9 @@ export const projects: Project[] = [
       src: "/work/mobius-approval.mp4",
       poster: "/work/mobius-poster.webp",
       alt: "On a real iPhone, an agent reaches Pay ₹128 on Swiggy and the Mobius approval dialog holds the tap until a human decides",
+      caption: "Recorded on a real iPhone: the agent reaches Pay ₹128 on Swiggy and Mobius holds the tap until a human decides.",
+      width: 1280,
+      height: 720,
     },
   },
   {
@@ -191,7 +220,7 @@ export const roles: Role[] = [
 export const pkg = {
   dependencies: [
     ["react", "dashboards at Karbon and Niyo"],
-    ["react-native", "championed it at Niyo, in a Flutter shop"],
+    ["react-native", "Crumbs, and championed at Niyo, in a Flutter shop"],
     ["flutter", "Scapia's app, Pulse, Orbit Notes"],
     ["next", "Neuron's dashboard, and this site"],
     ["typescript", "everywhere it compiles"],
@@ -201,7 +230,7 @@ export const pkg = {
     ["maestro", "e2e across every Scapia vertical"],
     ["@modelcontextprotocol/sdk", "Mobius, Neuron, SpecDrive"],
     ["rust", "Mobius's own device driver"],
-    ["supabase", "Neuron's backend, pgvector included"],
+    ["supabase", "Neuron's backend, pgvector included, and Crumbs' live publish"],
     ["zustand + react-query", "client state vs server state"],
   ],
   scripts: [

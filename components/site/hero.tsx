@@ -32,7 +32,7 @@ export function Hero() {
       <figure className="graph rise" style={{ ["--i" as string]: 2 }} aria-label="Recent projects as a git log">
         <div className="graph-head">
           <span className="cmd">$ git log <b>--graph</b> --oneline</span>
-          <span>5 repos, 0 tutorials</span>
+          <span>{projects.length} repos, 0 tutorials</span>
         </div>
         <ol>
           {projects.map((p, i) => (

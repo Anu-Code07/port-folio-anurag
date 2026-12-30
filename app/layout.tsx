@@ -3,9 +3,9 @@ THESIS      The portfolio is his commit history; it refuses the space-theme hero
 OWN-WORLD   Three themes (Noir default, Blanc, Ink & Peach), each its own palette and type; Geist Mono for git data;
             one branch rail runs the page, and a 3D commit graph runs behind it on desktop.
 STORY       Who: frontend and mobile engineer, SDE 2 at Scapia. Proof: Scapia Store at INR 1.2 crore a month, server-driven
-            UI, payments SDKs. Work: Mobius, Neuron, SpecDrive, Pulse, Orbit Notes. How: four companies merged into main.
+            UI, payments SDKs. Work: Crumbs, Mobius, Neuron, SpecDrive, Pulse, Orbit Notes. How: four companies merged into main.
             Ask: email him.
-FIRST-VIEW  Two-line H1 left, "See the work" under the lede; right, a live git log --graph of the five repos with real hashes.
+FIRST-VIEW  Two-line H1 left, "See the work" under the lede; right, a live git log --graph of the six repos with real hashes.
 FORM+SEED   Spine 3 (changelog), roll bc469b66, anchor b4df3eb1 (verdigris copper).
 SIGNATURE   Verb commit; medium the branch rail, commit nodes and the 3D graph; trigger scroll (scrubbed); replay: scroll
             back un-writes the rail and the graph. Intro: the wordmark assembles from particles and scatters into dust.
