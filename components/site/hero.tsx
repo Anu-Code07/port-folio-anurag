@@ -1,10 +1,12 @@
 import { person, projects } from "@/lib/content";
+import { BlackHole } from "./black-hole";
 import { Arrow, GitHub, LinkedIn } from "./icons";
 
 export function Hero() {
   return (
     <section id="top" className="wrap hero" data-branch="main" aria-labelledby="h1">
       <div className="hero-head">
+        <BlackHole />
         <p className="prompt rise" style={{ ["--i" as string]: 0 }}>
           <span>$ whoami</span><b>anurag</b><i>● online, probably shipping</i>
         </p>

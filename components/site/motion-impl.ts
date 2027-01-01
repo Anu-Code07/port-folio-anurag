@@ -34,6 +34,36 @@ export function start(): (() => void) | void {
     gsap.fromTo("[data-lane]", { "--draw": 0 }, { "--draw": 1, duration: 0.5, ease: "power2.out", stagger: 0.12, delay: 0.45 });
     gsap.from(".graph .dot", { scale: 0, duration: 0.6, ease: "back.out(2.4)", stagger: 0.12, delay: 0.55 });
 
+    // Leaving the hero, the black hole grows toward the middle and swallows the page; scrolling back lets it go.
+    // Transform and opacity only. Phones and tablets get the growth without moving the text.
+    gsap.set(".hero .hole", { xPercent: -50, yPercent: -50, x: 0, y: 0 });
+    const scrub = { trigger: ".hero", start: "top top", end: "bottom 12%", scrub: 0.5, invalidateOnRefresh: true };
+    mm.add("(max-width: 1000px), (pointer: coarse)", () => {
+      gsap.timeline({ scrollTrigger: { ...scrub, end: "+=420" } })
+        .to(".hero .hole", { scale: 1.7, y: 120, ease: "none", duration: 1 }, 0)
+        .to(".hero .hole", { opacity: 0, ease: "power1.in", duration: 0.5 }, 0.5);
+    });
+    mm.add("(min-width: 1001px) and (pointer: fine)", () => {
+      const hole = document.querySelector<HTMLElement>(".hero .hole"), head = document.querySelector<HTMLElement>(".hero-head");
+      if (!hole || !head) return;
+      // page position of an element; offsets ignore transforms, so this is safe mid-scroll
+      const page = (el: HTMLElement) => { let x = 0, y = 0; for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) { x += n.offsetLeft; y += n.offsetTop; } return { x, y }; };
+      const hero = head.parentElement!;
+      // it travels down with the scroll, so it holds its place on screen while the page moves past it
+      const dx = () => innerWidth * 0.52 - page(head).x - hole.offsetLeft, dy = () => (hero.offsetHeight - innerHeight * 0.12) * 0.92;
+      const tl = gsap.timeline({ scrollTrigger: { ...scrub, toggleClass: "pulled" } })
+        .to(hole, { y: dy, ease: "none", duration: 1 }, 0)
+        .to(hole, { x: dx, scale: 1.7, ease: "power1.in", duration: 1 }, 0)
+        .to(hole, { opacity: 0, ease: "power1.in", duration: 0.3 }, 0.7);
+      gsap.utils.toArray<HTMLElement>(".hero .graph, .hero h1, .hero .prompt, .hero .lede, .hero .ctas").forEach((el, i) => {
+        const at = 0.02 + i * 0.03, t = at + 0.62; // t: when it arrives, so it lands where the black hole is at that moment
+        const x = () => page(head).x + hole.offsetLeft + dx() * t * t - page(el).x - el.offsetWidth / 2;
+        const y = () => page(head).y + hole.offsetTop + dy() * t - page(el).y - el.offsetHeight / 2;
+        tl.to(el, { x, y, scale: 0.03, rotate: i % 2 ? 28 : -20, ease: "power2.in", duration: 0.62 }, at)
+          .to(el, { opacity: 0, ease: "power2.in", duration: 0.14 }, t - 0.14);
+      });
+    });
+
     // The rail draws as the work scrolls by.
     gsap.to("[data-rail]", { scaleY: 1, ease: "none", scrollTrigger: { trigger: ".commits", start: "top 55%", end: "bottom 55%", scrub: 0.6 } });
 
@@ -97,6 +127,8 @@ export function start(): (() => void) | void {
         if (!body) return;
         gsap.set(body, { transformPerspective: 1400 });
         gsap.fromTo(body, { y: 46 }, { y: -46, ease: "none", scrollTrigger: { trigger: m.closest(".commit"), start: "top bottom", end: "bottom top", scrub: 0.8 } });
+        // scrolled past, the media is pulled up into the main line, like everything that gets too close
+        gsap.to(m, { scale: 0.3, rotate: 14, xPercent: 12, opacity: 0, transformOrigin: "60% 0%", ease: "power2.in", scrollTrigger: { trigger: m.closest(".commit"), start: "bottom 48%", end: "bottom 4%", scrub: 0.5 } });
         const rx = gsap.quickTo(body, "rotationX", { duration: 0.7, ease: "power3.out" });
         const ry = gsap.quickTo(body, "rotationY", { duration: 0.7, ease: "power3.out" });
         const move = (e: PointerEvent) => {
@@ -112,7 +144,7 @@ export function start(): (() => void) | void {
       return () => offs.forEach((f) => f());
     });
 
-    // Section headings rise word by word out of a mask (every device: it is one transform per word).
+    // Section headings spiral out word by word (every device: it is one transform per word).
     document.querySelectorAll<HTMLElement>(".opener h2, .contact h2").forEach((h) => {
       if (!h.dataset.split) {
         h.dataset.split = "1";
@@ -131,7 +163,8 @@ export function start(): (() => void) | void {
         });
       }
       gsap.from(h.querySelectorAll(".wd > span"), {
-        yPercent: 105, duration: 1.2, ease: "expo.out", stagger: 0.06,
+        // each word spirals out of one point, as if the black hole let it go
+        scale: 0, rotate: 75, yPercent: 60, x: (_, w: HTMLElement) => h.offsetWidth * 0.5 - w.offsetLeft - w.offsetWidth / 2, opacity: 0, duration: 1.3, ease: "expo.out", stagger: 0.05,
         scrollTrigger: { trigger: h, start: "top 85%", toggleActions: "play none none reverse" },
       });
     });

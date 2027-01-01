@@ -117,7 +117,19 @@ p { margin: 0; text-wrap: pretty; }
 
 /* hero */
 .hero { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px) clamp(28px, 5vw, 80px); align-content: center; align-items: start; padding-block: 130px 80px; }
-.hero-head { grid-column: 1 / -1; }
+.hero-head { grid-column: 1 / -1; position: relative; }
+/* the black hole: sits just past the end of the headline, where the 3D main line runs. The files fade to true black at the
+   edges, which screen leaves out, so no edge shows and no mask is needed. Light theme: inverted and multiplied; Ink: turned to peach. */
+main { overflow-x: clip; } /* the frame is wider than the space beside the headline */
+.hole { --h1: clamp(40px, 6.4vw, 112px); --w: clamp(820px, 82vw, 1400px); position: absolute; z-index: -1; pointer-events: none; top: 50%; left: calc(var(--h1) * 9.1 + var(--w) * .11); width: var(--w); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); mix-blend-mode: screen; }
+.hole video { width: 100%; height: 100%; opacity: 0; transform: scale(.55); transition: opacity 1.6s var(--ease), transform 2.2s var(--ease); }
+.hole video.on { opacity: .9; transform: none; }
+/* while the black hole pulls on them, these are layers: scaling them moves pixels instead of redrawing text */
+.hero.pulled :is(h1, .prompt, .lede, .ctas, .graph) { will-change: transform, opacity; }
+.contact { position: relative; }
+.hole.end { --w: clamp(620px, 62vw, 1000px); top: 46%; left: 76%; }
+[data-theme="blanc"] .hole { mix-blend-mode: multiply; filter: invert(1) hue-rotate(180deg); }
+[data-theme="ink"] .hole { filter: hue-rotate(125deg); }
 .prompt { font: 500 13px/1.4 var(--f-mono); color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 26px; }
 .prompt b { color: var(--copper); font-weight: 500; }
 .prompt i { font-style: normal; color: var(--live); }
@@ -150,8 +162,10 @@ p { margin: 0; text-wrap: pretty; }
 .graph li:first-child .lane::before { top: 50%; }
 .graph li:last-child .lane::before { bottom: 50%; }
 .graph .dot { position: absolute; left: 7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--ground); border: 2px solid var(--live); }
-.graph li.head .dot { background: var(--live); animation: head 2.6s var(--ease) infinite; }
-@keyframes head { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--live) 45%, transparent); } 60% { box-shadow: 0 0 0 9px color-mix(in oklch, var(--live) 0%, transparent); } }
+.graph li.head .dot { background: var(--live); }
+/* the pulse is a scaled, fading disc (transform and opacity only), so it runs on the compositor and never repaints the panel */
+.graph li.head .dot::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; background: var(--live); opacity: 0; animation: head 2.6s var(--ease) infinite; }
+@keyframes head { 0% { transform: scale(1); opacity: .45; } 60%, 100% { transform: scale(2.5); opacity: 0; } }
 .graph .h { color: var(--copper); }
 .graph .msg { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .graph .msg b { color: var(--ink); font-weight: 500; }
@@ -241,7 +255,7 @@ p { margin: 0; text-wrap: pretty; }
 #h-log .flag { white-space: nowrap; letter-spacing: .03em; }
 
 /* section headings split into masked words by Motion */
-.wd { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .1em; margin-bottom: -.1em; }
+.wd { display: inline-block; vertical-align: bottom; padding-bottom: .1em; margin-bottom: -.1em; }
 .wd > span { display: inline-block; }
 
 /* the cursor ring (desktop, made by Motion) */
@@ -354,6 +368,10 @@ footer a { display: inline-block; padding: 12px 4px; margin: -12px 0; }
   .term-grid { grid-template-columns: minmax(0, 1fr); }
   .hero { grid-template-columns: minmax(0, 1fr); min-height: auto; padding-top: 128px; }
   .hero h1 span { white-space: normal; }
+  /* one column: the black hole gets its own space above the headline */
+  .hero-head { padding-top: 120px; }
+  .hole { --w: clamp(560px, 110vw, 820px); top: 48px; left: 50%; }
+  .hole.end { --w: clamp(460px, 90vw, 700px); top: 40px; left: 72%; }
   .commit-grid { grid-template-columns: minmax(0, 1fr); }
   .commit-grid > .media { position: static; }
   .opener { grid-template-columns: 1fr; }

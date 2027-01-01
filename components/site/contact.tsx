@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { person } from "@/lib/content";
+import { BlackHole } from "./black-hole";
 import { GitHub, LinkedIn, Mail } from "./icons";
 
 export function Contact() {
@@ -10,6 +11,7 @@ export function Contact() {
   };
   return (
     <section id="contact" className="wrap contact" aria-labelledby="h-contact" data-branch="contact">
+      <BlackHole className="end" />
       <h2 id="h-contact">Let’s <em>pair.</em></h2>
       <p className="contact-sub">Hiring, building something wild, or just want to argue about Flutter vs React Native? My inbox has better uptime than most APIs.</p>
       <div className="mail">
