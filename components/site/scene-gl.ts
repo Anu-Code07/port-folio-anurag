@@ -214,7 +214,7 @@ export function mountScene(canvas: HTMLCanvasElement) {
   // the wordmark re-forms while the nav name is hovered or focused
   // the name forms on load, then feeds the black hole; away from the hero everything loosens into dust, and back at the top
   // it falls into orbit again. Hovering the nav name forms it once more.
-  const INTRO = 2.1;
+  const INTRO = (window as Window & { __splashed?: boolean }).__splashed ? 0 : 2.1; // the splash has already written the name
   let formUntil = 0;
   const reform = () => { formUntil = Math.max(formUntil, clock + 2.2); };
   const brand = document.querySelector(".brand");

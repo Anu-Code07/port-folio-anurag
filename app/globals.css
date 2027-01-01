@@ -58,6 +58,19 @@
 html { transition: background-color .5s; }
 body { transition: background-color .5s, color .5s; }
 
+/* the splash (lib/splash.ts): the canvas paints the cover, then opens a hole in it */
+#splash { display: none; position: fixed; inset: 0; z-index: 100; background: var(--ground); color: var(--ink-3); font: 500 13px var(--f-mono); cursor: pointer; }
+.splash #splash { display: block; }
+#splash.live { background: none; }
+#splash.open { pointer-events: none; }
+#splash canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#splash p { position: absolute; bottom: 28px; transition: opacity .15s; }
+#splash.open p { opacity: 0; }
+#splash .cmd { left: 24px; }
+#splash .cmd b { color: var(--live); font-weight: 500; }
+#splash .n { right: 24px; font-size: clamp(44px, 9vw, 120px); line-height: .8; letter-spacing: -.05em; color: var(--ink); font-variant-numeric: tabular-nums; }
+#splash .skip-hint { left: 24px; bottom: 50px; opacity: .7; font-size: 12px; }
+
 /* theme switch */
 .theme { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 10px; border-radius: 10px; border: 1px solid color-mix(in oklch, var(--line) 70%, transparent); background: transparent; color: var(--ink-2); font: 500 12px var(--f-mono); cursor: pointer; }
 .theme:hover { color: var(--ink); border-color: var(--live); }
@@ -123,9 +136,10 @@ p { margin: 0; text-wrap: pretty; }
 main { overflow-x: clip; } /* the frame is wider than the space beside the headline */
 .hole { --h1: clamp(40px, 6.4vw, 112px); --w: clamp(820px, 82vw, 1400px); position: absolute; z-index: -1; pointer-events: none; top: 50%; left: calc(var(--h1) * 9.1 + var(--w) * .11); width: var(--w); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); mix-blend-mode: screen; }
 .hole video { width: 100%; height: 100%; opacity: 0; transform: scale(.55); transition: opacity 1.6s var(--ease), transform 2.2s var(--ease); }
+.hole canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hole video.on { opacity: .9; transform: none; }
 /* while the black hole pulls on them, these are layers: scaling them moves pixels instead of redrawing text */
-.hero.pulled :is(h1, .prompt, .lede, .ctas, .graph) { will-change: transform, opacity; }
+.hero.pulled :is(h1, h1 > span, .btn, .prompt, .lede, .ctas, .graph) { will-change: transform, opacity; }
 .contact { position: relative; }
 .hole.end { --w: clamp(620px, 62vw, 1000px); top: 46%; left: 76%; }
 [data-theme="blanc"] .hole { mix-blend-mode: multiply; filter: invert(1) hue-rotate(180deg); }
@@ -371,7 +385,14 @@ footer a { display: inline-block; padding: 12px 4px; margin: -12px 0; }
   /* one column: the black hole gets its own space above the headline */
   .hero-head { padding-top: 120px; }
   .hole { --w: clamp(560px, 110vw, 820px); top: 48px; left: 50%; }
-  .hole.end { --w: clamp(460px, 90vw, 700px); top: 40px; left: 72%; }
+  /* while the hero scrolls, the black hole stays put on screen and the text drains into it. Fixed, so it can't jitter against
+     native scrolling; same spot as above (hero padding + 48px). motion-impl.ts adds and removes the classes. */
+  .hole.held { position: fixed; top: 176px; }
+  .hole.gone { display: none; }
+  .hero.pulled .btn { transition: none; }
+  /* the page ends in the second one */
+  .contact { padding-bottom: 270px; }
+  .hole.end { --w: clamp(560px, 110vw, 820px); top: calc(100% - 135px); left: 50%; }
   .commit-grid { grid-template-columns: minmax(0, 1fr); }
   .commit-grid > .media { position: static; }
   .opener { grid-template-columns: 1fr; }
@@ -433,7 +454,9 @@ footer a { display: inline-block; padding: 12px 4px; margin: -12px 0; }
   .pkg pre { font-size: 12px; line-height: 1.75; }
   .pkg .ln { grid-template-columns: 34px minmax(0, 1fr); white-space: pre-wrap; }
   .pkg .no { padding-right: 10px; }
-  .contact { padding-block: 96px 56px; }
+  .contact { padding-block: 96px 250px; }
+  .hole.held { top: 160px; }
+  .nav .hello { white-space: nowrap; }
   .contact h2 { font-size: clamp(52px, 16vw, 72px); }
   .mail a.addr { font-size: 19px; word-break: break-all; }
   .elsewhere { display: grid; grid-template-columns: 1fr; }

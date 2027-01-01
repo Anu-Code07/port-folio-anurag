@@ -11,9 +11,11 @@ const POSTER = "/hero/blackhole-poster.webp";
  */
 export function BlackHole({ className = "" }: { className?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const dust = useRef<HTMLCanvasElement>(null);
   const [mode, setMode] = useState<"wait" | "still" | "play">("wait");
   const [src, setSrc] = useState<string>();
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(false); // there is a picture
+  const [open, setOpen] = useState(false); // and it may show: at once, or after the phone's opening
 
   useEffect(() => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -28,6 +30,8 @@ export function BlackHole({ className = "" }: { className?: string }) {
       near.disconnect(); pick(); reduce.addEventListener("change", pick);
     }, { rootMargin: "500px 0px" });
     const watch = () => { if (ref.current) near.observe(ref.current); };
+    // under the splash the page has already painted, and the black hole should be there when it opens: don't wait for idle
+    if (document.documentElement.classList.contains("splash")) { watch(); return () => { near.disconnect(); reduce.removeEventListener("change", pick); }; }
     const idle = typeof window.requestIdleCallback === "function";
     const id = idle ? window.requestIdleCallback(watch, { timeout: 2000 }) : window.setTimeout(watch, 400);
     return () => {
@@ -58,21 +62,38 @@ export function BlackHole({ className = "" }: { className?: string }) {
     const show = () => setReady(true);
     const still = new Image();
     let late = 0;
-    still.onload = () => { if (mode === "still") show(); else late = window.setTimeout(show, 2500); };
+    still.onload = () => { if (mode === "still" || document.documentElement.classList.contains("splash")) show(); /* behind the splash nobody sees the swap to the video */ else late = window.setTimeout(show, 2500); };
     still.src = POSTER;
     if (v.readyState >= 2) show();
     v.addEventListener("loadeddata", show);
     return () => { still.onload = null; clearTimeout(late); v.removeEventListener("loadeddata", show); };
   }, [mode]);
 
+  // Dust for the devices the 3D layer skips (the same test as scene.tsx), once the black hole is showing.
+  useEffect(() => {
+    if (!ready) return;
+    if (mode !== "play" || !matchMedia("(max-width: 760px), (pointer: coarse)").matches) { setOpen(true); return; }
+    let stop: (() => void) | undefined, dead = false;
+    import("./dust-2d").then(({ mountDust }) => {
+      const el = dust.current;
+      if (dead || !el?.parentElement) return;
+      // the hero's, only when the page starts at the top, and not when the splash has just written the same name
+      const opening = !className && scrollY < 60 && !(window as Window & { __splashed?: boolean }).__splashed;
+      if (!opening) setOpen(true);
+      stop = mountDust(el, el.parentElement, opening ? () => setOpen(true) : undefined);
+    }).catch(() => setOpen(true));
+    return () => { dead = true; stop?.(); };
+  }, [ready, mode, className]);
+
   return (
     <div className={`hole ${className}`} aria-hidden="true">
       <video
-        ref={ref} className={ready ? "on" : undefined} width={1600} height={900}
+        ref={ref} className={open ? "on" : undefined} width={1600} height={900}
         muted loop playsInline preload={mode === "play" ? "auto" : "none"} tabIndex={-1}
         poster={mode === "wait" ? undefined : POSTER}
         src={mode === "play" ? src : undefined}
       />
+      <canvas ref={dust} />
     </div>
   );
 }

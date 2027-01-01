@@ -35,19 +35,52 @@ export function start(): (() => void) | void {
     gsap.from(".graph .dot", { scale: 0, duration: 0.6, ease: "back.out(2.4)", stagger: 0.12, delay: 0.55 });
 
     // Leaving the hero, the black hole grows toward the middle and swallows the page; scrolling back lets it go.
-    // Transform and opacity only. Phones and tablets get the growth without moving the text.
+    // Transform and opacity only.
     gsap.set(".hero .hole", { xPercent: -50, yPercent: -50, x: 0, y: 0 });
     const scrub = { trigger: ".hero", start: "top top", end: "bottom 12%", scrub: 0.5, invalidateOnRefresh: true };
+    // page position of an element; offsets ignore transforms, so this is safe mid-scroll
+    const page = (el: HTMLElement) => { let x = 0, y = 0; for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) { x += n.offsetLeft; y += n.offsetTop; } return { x, y }; };
+
+    // One column: the black hole holds its place on screen and each line drains into it as scrolling brings it there.
+    mm.add("(max-width: 1000px)", () => {
+      const hole = document.querySelector<HTMLElement>(".hero .hole"), hero = document.querySelector<HTMLElement>(".hero");
+      if (!hole || !hero) return;
+      hole.classList.add("held");
+      const eye = () => parseFloat(getComputedStyle(hole).top) || 160; // its center on screen
+      const meets = (el: HTMLElement) => page(el).y + el.offsetHeight / 2 - eye(); // the scroll position where the two centers meet
+      const items = gsap.utils.toArray<HTMLElement>(".hero .prompt, .hero h1 > span, .hero .lede, .hero .ctas .btn, .hero .graph");
+      items.forEach((el, i) => {
+        gsap.timeline({ scrollTrigger: {
+          trigger: el, start: () => Math.max(0, meets(el) - el.offsetHeight / 2 - 105), end: () => meets(el), scrub: true, invalidateOnRefresh: true,
+          onLeave: () => hole.dispatchEvent(new Event("feed")),
+        } })
+          .to(el, { x: () => innerWidth / 2 - page(el).x - el.offsetWidth / 2, scale: 0.02, rotate: i % 2 ? 34 : -26, ease: "power2.in", duration: 1 }, 0)
+          .to(el, { opacity: 0, ease: "power2.in", duration: 0.2 }, 0.8);
+      });
+      const done = () => meets(items[items.length - 1]!);
+      // every line makes it bigger; after the last one it collapses
+      gsap.timeline({ scrollTrigger: { trigger: hero, start: 0, end: () => done() + 190, scrub: true, invalidateOnRefresh: true, toggleClass: "pulled" } })
+        .to(hole, { scale: 1.4, ease: "none", duration: 0.8 })
+        .to(hole, { scale: 0, rotate: 50, ease: "power3.in", duration: 0.2 });
+      ScrollTrigger.create({ trigger: hero, start: () => done() + 200, end: "max", onToggle: (t) => hole.classList.toggle("gone", t.isActive) }); // gone: also stops the video and the dust
+      return () => hole.classList.remove("held", "gone");
+    });
+    // Phones and tablets: screenshots tip up into place, then get pulled away at the top of the screen.
     mm.add("(max-width: 1000px), (pointer: coarse)", () => {
-      gsap.timeline({ scrollTrigger: { ...scrub, end: "+=420" } })
-        .to(".hero .hole", { scale: 1.7, y: 120, ease: "none", duration: 1 }, 0)
-        .to(".hero .hole", { opacity: 0, ease: "power1.in", duration: 0.5 }, 0.5);
+      gsap.utils.toArray<HTMLElement>(".commit .media").forEach((m) => {
+        const body = m.firstElementChild as HTMLElement | null, phones = m.querySelectorAll<HTMLElement>(".phone");
+        if (phones.length) gsap.fromTo(phones, { xPercent: (i) => (1 - i) * 95, rotate: (i) => (i - 1) * -9 }, {
+          xPercent: 0, rotate: 0, ease: "power2.out", stagger: 0.04, scrollTrigger: { trigger: m, start: "top 92%", end: "top 50%", scrub: 0.4 },
+        });
+        else if (body) gsap.fromTo(body, { transformPerspective: 900, rotationX: 38, scale: 0.84, transformOrigin: "50% 100%" }, {
+          rotationX: 0, scale: 1, ease: "power2.out", scrollTrigger: { trigger: m, start: "top 98%", end: "top 48%", scrub: 0.4 },
+        });
+        gsap.to(m, { scale: 0.12, rotate: 16, opacity: 0, transformOrigin: "50% 60%", ease: "power2.in", scrollTrigger: { trigger: m, start: "top 26%", end: "center 12%", scrub: true } });
+      });
     });
     mm.add("(min-width: 1001px) and (pointer: fine)", () => {
       const hole = document.querySelector<HTMLElement>(".hero .hole"), head = document.querySelector<HTMLElement>(".hero-head");
       if (!hole || !head) return;
-      // page position of an element; offsets ignore transforms, so this is safe mid-scroll
-      const page = (el: HTMLElement) => { let x = 0, y = 0; for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) { x += n.offsetLeft; y += n.offsetTop; } return { x, y }; };
       const hero = head.parentElement!;
       // it travels down with the scroll, so it holds its place on screen while the page moves past it
       const dx = () => innerWidth * 0.52 - page(head).x - hole.offsetLeft, dy = () => (hero.offsetHeight - innerHeight * 0.12) * 0.92;

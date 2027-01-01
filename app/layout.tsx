@@ -13,6 +13,7 @@ SIGNATURE   Verb commit; medium the branch rail, commit nodes and the 3D graph; 
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist, Geist_Mono, Host_Grotesk, Instrument_Sans, Instrument_Serif } from "next/font/google";
 import "./globals.css";
+import { SPLASH_BOOT } from "@/lib/splash";
 import { THEME_BOOT } from "@/lib/theme";
 
 // Each theme brings its own type: Noir = Host Grotesk, Blanc = Instrument Serif + Sans, Ink = Fraunces + Geist.
@@ -44,7 +45,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" data-theme="noir" className={`${display.variable} ${sans.variable} ${mono.variable} ${grotesk.variable} ${serif.variable} ${isans.variable}`} suppressHydrationWarning>
       <head>
         {/* Mark JS before paint so the intro can rise without a flash; without JS everything stays visible. */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js');" + THEME_BOOT }} />
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js');" + THEME_BOOT + ";" + SPLASH_BOOT }} />
       </head>
       <body>{children}</body>
     </html>

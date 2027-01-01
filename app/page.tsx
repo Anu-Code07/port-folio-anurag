@@ -4,6 +4,7 @@ import { Log, Stack } from "@/components/site/log";
 import { Motion } from "@/components/site/motion";
 import { Nav } from "@/components/site/nav";
 import { Scene } from "@/components/site/scene";
+import { Splash } from "@/components/site/splash";
 import { Term } from "@/components/site/term";
 import { Work } from "@/components/site/work";
 import { person, projects } from "@/lib/content";
@@ -11,6 +12,7 @@ import { person, projects } from "@/lib/content";
 export default function Page() {
   return (
     <>
+      <Splash />
       <Scene />
       <a className="skip" href="#work">Skip to work</a>
       <Nav />
